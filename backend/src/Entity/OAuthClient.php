@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use Rocket\Core\Entity\TrackedTrait;
+use Rocket\Core\Entity\User;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -106,6 +107,12 @@ class OAuthClient
     #[Groups(['oauth_client:read', 'oauth_client:write'])]
     private array $grantTypes = ['authorization_code', 'refresh_token'];
 
+    /** @var list<string> Who may sign in: users with at least one of these groups. Empty: every user. */
+    #[ORM\Column(options: ['default' => '[]'])]
+    #[Assert\All([new Assert\NotBlank(), new Assert\Length(max: 255)])]
+    #[Groups(['oauth_client:read', 'oauth_client:write'])]
+    private array $allowedGroups = [];
+
     /** Address of the application: shown in the application switcher of the suite (GET /api/suite/apps) when set. */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
@@ -206,6 +213,26 @@ class OAuthClient
     public function allowsRedirectUri(string $uri): bool
     {
         return \in_array($uri, $this->redirectUris, true);
+    }
+
+    /** Administrators are not exempt: they can change the groups in Rocket Auth, which is never restricted. */
+    public function allowsUser(User $user): bool
+    {
+        return [] === $this->allowedGroups || [] !== array_intersect($this->allowedGroups, $user->getGroups());
+    }
+
+    /** @return list<string> */
+    public function getAllowedGroups(): array
+    {
+        return $this->allowedGroups;
+    }
+
+    /** @param list<string> $allowedGroups */
+    public function setAllowedGroups(array $allowedGroups): static
+    {
+        $this->allowedGroups = array_values(array_unique(array_map('trim', $allowedGroups)));
+
+        return $this;
     }
 
     public function allowsGrant(string $grant): bool

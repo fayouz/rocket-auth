@@ -113,6 +113,9 @@ class AuthorizationServer
     /** The user said yes (or had already): records the consent and returns the redirect with a one-time code. */
     public function approve(AuthorizationRequest $request, User $user, \DateTimeImmutable $authTime, ?string $sid = null): string
     {
+        if (!$request->client->allowsUser($user)) {
+            return $this->denyAccess($request, $user);
+        }
         $now = $this->clock->now();
         if (!$request->client->isTrusted()) {
             $consent = $this->consents->findOneBy(['user' => $user, 'client' => $request->client]);
@@ -143,6 +146,12 @@ class AuthorizationServer
         $this->em->flush();
 
         return $request->redirect(['code' => $code, 'iss' => $this->tokens->issuer()]);
+    }
+
+    /** The user is in none of the groups of the application. */
+    public function denyAccess(AuthorizationRequest $request, User $user): string
+    {
+        return $this->deny($request, $user, description: 'This account has no access to this application.');
     }
 
     public function deny(AuthorizationRequest $request, ?User $user, string $error = 'access_denied', string $description = 'The user refused the authorization.'): string
@@ -281,6 +290,9 @@ class AuthorizationServer
         if (!$user->isEnabled()) {
             throw new OAuthException('invalid_grant', 'This account is disabled.');
         }
+        if (!$client->allowsUser($user)) {
+            throw new OAuthException('invalid_grant', 'This account has no access to this application.');
+        }
 
         return $this->tokens->forUser($client, $user, $code->getScopes(), $code->getAuthTime(), $code->getNonce(), sid: $code->getSid());
     }
@@ -309,6 +321,9 @@ class AuthorizationServer
         $user = $token->getUser();
         if (!$user->isEnabled()) {
             throw new OAuthException('invalid_grant', 'This account is disabled.');
+        }
+        if (!$client->allowsUser($user)) {
+            throw new OAuthException('invalid_grant', 'This account has no access to this application.');
         }
 
         $scopes = $token->getScopes();

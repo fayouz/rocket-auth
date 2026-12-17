@@ -60,6 +60,13 @@ const columns: TableColumn<OAuthClient>[] = [
       row.original.trusted ? h(UBadge, { variant: 'subtle', color: 'warning', label: 'De confiance' }) : null,
     ]),
   },
+  {
+    accessorKey: 'allowedGroups',
+    header: 'Accès',
+    cell: ({ row }) => row.original.allowedGroups.length
+      ? h('div', { class: 'flex max-w-56 flex-wrap gap-1' }, row.original.allowedGroups.map(group => h(UBadge, { variant: 'subtle', color: 'neutral', label: group })))
+      : h('span', { class: 'text-muted' }, 'Tout le monde'),
+  },
   { accessorKey: 'redirectUris', header: 'Redirections', cell: ({ row }) => h('div', { class: 'max-w-72 truncate font-mono text-xs' }, row.original.redirectUris.join(', ') || '—') },
   { accessorKey: 'lastUsedAt', header: 'Dernier usage', cell: ({ row }) => formatDate(row.original.lastUsedAt) },
   {
@@ -88,6 +95,7 @@ const EMPTY = {
   redirectUris: [] as string[],
   postLogoutRedirectUris: [] as string[],
   backchannelLogoutUri: '',
+  allowedGroups: [] as string[],
   allowedScopes: ['openid', 'email', 'profile', 'groups'] as OAuthScope[],
   grantTypes: ['authorization_code', 'refresh_token'] as OAuthGrant[],
 }
@@ -117,6 +125,7 @@ function edit(client: OAuthClient) {
     redirectUris: [...client.redirectUris],
     postLogoutRedirectUris: [...client.postLogoutRedirectUris],
     backchannelLogoutUri: client.backchannelLogoutUri ?? '',
+    allowedGroups: [...client.allowedGroups],
     allowedScopes: [...client.allowedScopes],
     grantTypes: [...client.grantTypes],
   })
@@ -229,6 +238,9 @@ async function copy(text: string) {
                 <UInput v-model="form.icon" class="w-full font-mono" :leading-icon="form.icon || undefined" placeholder="i-lucide-app-window" />
               </UFormField>
             </div>
+            <UFormField label="Groupes autorisés" help="Seuls les utilisateurs d’un de ces groupes peuvent se connecter, administrateurs compris. Vide : tout le monde.">
+              <UInputTags v-model="form.allowedGroups" add-on-blur add-on-paste class="w-full" data-testid="allowed-groups" />
+            </UFormField>
             <UFormField label="URL de retour (redirect URI)" required hint="ex. https://print.exemple.com/auth/callback">
               <UInputTags v-model="form.redirectUris" add-on-blur add-on-paste class="w-full" data-testid="redirect-uris" />
             </UFormField>

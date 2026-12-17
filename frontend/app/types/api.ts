@@ -25,6 +25,8 @@ export interface OAuthClient extends Tracked {
   backchannelLogoutUri: string | null
   allowedScopes: OAuthScope[]
   grantTypes: OAuthGrant[]
+  /** Groups allowed to sign in; empty: every user. */
+  allowedGroups: string[]
   trusted: boolean
   enabled: boolean
   lastUsedAt: string | null
