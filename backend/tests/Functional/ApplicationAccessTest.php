@@ -97,6 +97,34 @@ final class ApplicationAccessTest extends WebTestCase
         self::assertSame('invalid_grant', $this->token(['grant_type' => 'refresh_token', 'refresh_token' => $bobTokens['refresh_token']])['error']);
     }
 
+    public function testANewApplicationIsRestrictedToItsCreator(): void
+    {
+        $admin = $this->createUser('admin@example.org', ['ROLE_ADMIN']);
+        $jwt = 'Bearer '.$this->jwtFor($admin);
+        $create = function (array $body) use ($jwt): array {
+            $client = $this->api('POST', '/api/oauth/clients', $body + ['redirectUris' => [self::REDIRECT]], $jwt);
+            $this->assertStatus(201);
+
+            return $client;
+        };
+
+        self::assertSame(['acces-print'], $create(['name' => 'Print', 'clientId' => 'rocket-print'])['allowedGroups']);
+        self::assertSame([], $create(['name' => 'Wiki', 'clientId' => 'wiki', 'openToEveryone' => true])['allowedGroups']);
+        self::assertSame(['ventes'], $create(['name' => 'CRM', 'clientId' => 'crm', 'allowedGroups' => ['ventes']])['allowedGroups']);
+        self::assertSame([], $create(['name' => 'Robot', 'clientId' => 'robot', 'grantTypes' => ['client_credentials']])['allowedGroups']);
+
+        // Only the group of the first one, and only for the creator.
+        $this->em()->clear();
+        $print = $this->em()->getRepository(OAuthClient::class)->findOneBy(['clientId' => 'rocket-print']);
+        $creator = $this->em()->find(User::class, $admin->getId());
+        self::assertSame(['acces-print'], $creator->getGroups());
+        self::assertTrue($print->allowsUser($creator));
+        self::assertFalse($print->allowsUser($this->createUser('bob@example.org')));
+
+        // Emptying the list later opens the application: that is a choice.
+        self::assertSame([], $this->api('PATCH', '/api/oauth/clients/'.$print->getId(), ['allowedGroups' => []], $jwt)['allowedGroups']);
+    }
+
     public function testACodeIsRefusedWhenTheAccessWasLostMeanwhile(): void
     {
         $this->oauthClient(['crm']);
