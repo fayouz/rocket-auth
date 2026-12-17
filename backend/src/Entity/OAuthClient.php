@@ -33,7 +33,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
     operations: [
         new GetCollection(uriTemplate: '/oauth/clients'),
         new Get(uriTemplate: '/oauth/clients/{id}'),
-        new Post(uriTemplate: '/oauth/clients', processor: OAuthClientCreateProcessor::class, normalizationContext: ['groups' => ['oauth_client:read', 'oauth_client:secret', 'tracking']]),
+        new Post(uriTemplate: '/oauth/clients', processor: OAuthClientCreateProcessor::class, normalizationContext: ['groups' => ['oauth_client:read', 'oauth_client:secret', 'tracking']], denormalizationContext: ['groups' => ['oauth_client:write', 'oauth_client:create']]),
         new Patch(uriTemplate: '/oauth/clients/{id}'),
         new Delete(uriTemplate: '/oauth/clients/{id}'),
     ],
@@ -112,6 +112,10 @@ class OAuthClient
     #[Assert\All([new Assert\NotBlank(), new Assert\Length(max: 255)])]
     #[Groups(['oauth_client:read', 'oauth_client:write'])]
     private array $allowedGroups = [];
+
+    /** Creation only: a new application is restricted unless asked otherwise (see OAuthClientCreateProcessor). */
+    #[Groups(['oauth_client:create'])]
+    private bool $openToEveryone = false;
 
     /** May manage the access of the users for an administrator (Rocket Console, see App\Access\AccessManager). */
     #[ORM\Column(options: ['default' => false])]
@@ -253,6 +257,24 @@ class OAuthClient
         $this->allowedGroups = array_values(array_unique(array_map('trim', $allowedGroups)));
 
         return $this;
+    }
+
+    public function isOpenToEveryone(): bool
+    {
+        return $this->openToEveryone;
+    }
+
+    public function setOpenToEveryone(bool $openToEveryone): static
+    {
+        $this->openToEveryone = $openToEveryone;
+
+        return $this;
+    }
+
+    /** The group that Rocket Console uses for the access to this application ("rocket-print" → "acces-print"). */
+    public function accessGroup(): string
+    {
+        return 'acces-'.preg_replace('/^rocket-/', '', $this->clientId);
     }
 
     public function allowsGrant(string $grant): bool

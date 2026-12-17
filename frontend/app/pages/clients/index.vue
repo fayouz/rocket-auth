@@ -96,6 +96,7 @@ const EMPTY = {
   redirectUris: [] as string[],
   postLogoutRedirectUris: [] as string[],
   backchannelLogoutUri: '',
+  openToEveryone: false,
   allowedGroups: [] as string[],
   allowedScopes: ['openid', 'email', 'profile', 'groups'] as OAuthScope[],
   grantTypes: ['authorization_code', 'refresh_token'] as OAuthGrant[],
@@ -139,7 +140,7 @@ const revealed = ref<{ client: OAuthClient, secret: string | null } | null>(null
 async function submit() {
   const body = { ...form, description: form.description || null, homeUrl: form.homeUrl || null, icon: form.icon || null, backchannelLogoutUri: form.backchannelLogoutUri.trim() || null }
   if (editing.value) {
-    const { clientId: _clientId, confidential: _confidential, ...changes } = body
+    const { clientId: _clientId, confidential: _confidential, openToEveryone: _openToEveryone, ...changes } = body
     if (await patch(editing.value, changes)) formOpen.value = false
     return
   }
@@ -240,7 +241,14 @@ async function copy(text: string) {
                 <UInput v-model="form.icon" class="w-full font-mono" :leading-icon="form.icon || undefined" placeholder="i-lucide-app-window" />
               </UFormField>
             </div>
-            <UFormField label="Groupes autorisés" help="Seuls les utilisateurs d’un de ces groupes peuvent se connecter, administrateurs compris. Vide : tout le monde.">
+            <USwitch
+              v-if="!editing"
+              v-model="form.openToEveryone"
+              label="Ouverte à tout le monde"
+              description="Sinon, vous serez la seule personne à y avoir accès. Les autres s’ajoutent ensuite, par exemple dans Rocket Console → Accès."
+              @update:model-value="(open: boolean) => { if (open) form.allowedGroups = [] }"
+            />
+            <UFormField v-if="editing || !form.openToEveryone" label="Groupes autorisés" :help="editing ? 'Seuls les utilisateurs d’un de ces groupes peuvent se connecter, administrateurs compris. Vide : tout le monde.' : 'Facultatif. Seuls les utilisateurs d’un de ces groupes pourront se connecter. Vide : un groupe réservé à cette application est créé pour vous.'">
               <UInputTags v-model="form.allowedGroups" add-on-blur add-on-paste class="w-full" data-testid="allowed-groups" />
             </UFormField>
             <UFormField label="URL de retour (redirect URI)" required hint="ex. https://print.exemple.com/auth/callback">
