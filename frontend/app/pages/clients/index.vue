@@ -92,6 +92,7 @@ const EMPTY = {
   icon: '',
   confidential: true,
   trusted: false,
+  accessManager: false,
   redirectUris: [] as string[],
   postLogoutRedirectUris: [] as string[],
   backchannelLogoutUri: '',
@@ -122,6 +123,7 @@ function edit(client: OAuthClient) {
     icon: client.icon ?? '',
     confidential: client.confidential,
     trusted: client.trusted,
+    accessManager: client.accessManager,
     redirectUris: [...client.redirectUris],
     postLogoutRedirectUris: [...client.postLogoutRedirectUris],
     backchannelLogoutUri: client.backchannelLogoutUri ?? '',
@@ -264,6 +266,7 @@ async function copy(text: string) {
             </div>
             <USwitch v-model="form.confidential" :disabled="!!editing" label="Client confidentiel (application serveur, avec un secret)" description="Sinon : client public (navigateur, mobile), qui doit utiliser PKCE." />
             <USwitch v-model="form.trusted" label="Application de confiance" description="Application interne : pas d’écran d’autorisation pour les utilisateurs." />
+            <USwitch v-if="form.confidential" v-model="form.accessManager" label="Peut gérer les accès" description="Pour Rocket Console : un administrateur de Rocket Auth y choisit qui utilise quelle application et invite des personnes." />
           </form>
         </template>
         <template #footer>

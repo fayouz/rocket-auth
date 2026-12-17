@@ -40,6 +40,7 @@ security:
         - { path: ^/api/auth/(providers|oidc/callback|oidc/backchannel-logout)$, roles: PUBLIC_ACCESS }
         # OpenID Connect provider: pages of the interface that work without a session.
         - { path: ^/api/oauth/(authorize/cancel|logout)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/invitations/(check|accept)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api/?$, roles: PUBLIC_ACCESS }
         - { path: ^/api/theme$, roles: PUBLIC_ACCESS }
