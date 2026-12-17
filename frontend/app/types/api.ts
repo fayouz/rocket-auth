@@ -27,6 +27,8 @@ export interface OAuthClient extends Tracked {
   grantTypes: OAuthGrant[]
   /** Groups allowed to sign in; empty: every user. */
   allowedGroups: string[]
+  /** May manage the access for an administrator (Rocket Console). */
+  accessManager: boolean
   trusted: boolean
   enabled: boolean
   lastUsedAt: string | null

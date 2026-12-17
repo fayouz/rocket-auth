@@ -2,39 +2,44 @@
 
 namespace App\Controller;
 
-use App\Repository\OAuthClientRepository;
+use App\OAuth\AuthorizationServer;
+use App\OAuth\OAuthException;
+use App\Suite\SuiteAppList;
+use Rocket\Core\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Uid\Uuid;
 
-/**
- * Public: the applications of the suite, for the application switcher of every Rocket application in suite mode
- * (rocket-core, Rocket\Core\Suite\SuiteApps): the enabled clients that have an address, and the interface of Rocket Auth
- * itself, where users manage their account ("Mon compte").
- */
+/** The applications of the suite, for the switcher of every Rocket application in suite mode (rocket-core, SuiteApps). */
 final class SuiteAppsController extends AbstractController
 {
-    #[Route('/api/suite/apps', name: 'api_suite_apps', methods: ['GET'])]
-    public function __invoke(OAuthClientRepository $clients, #[Autowire(env: 'FRONTEND_URL')] string $frontendUrl): JsonResponse
+    public function __construct(private readonly SuiteAppList $apps)
     {
-        $apps = [];
-        foreach ($clients->findBy(['enabled' => true], ['name' => 'ASC']) as $client) {
-            if (null === $client->getHomeUrl()) {
-                continue;
+    }
+
+    /** Public: every application. */
+    #[Route('/api/suite/apps', name: 'api_suite_apps', methods: ['GET'])]
+    public function all(): JsonResponse
+    {
+        return $this->json($this->apps->all())->setPublic()->setMaxAge(60);
+    }
+
+    /** For a confidential client: the applications one of its users may open ("user": their "sub"). */
+    #[Route('/oauth/suite/apps', name: 'suite_user_apps', methods: ['GET'])]
+    public function forUser(Request $request, AuthorizationServer $server, UserRepository $users): JsonResponse
+    {
+        $headers = ['Cache-Control' => 'no-store'];
+        try {
+            if (!$server->authenticateClient([], $request->getUser(), $request->getPassword())->isConfidential()) {
+                throw new OAuthException('invalid_client', 'Only confidential clients can read the applications of a user.', 401);
             }
-            $apps[] = [
-                'id' => preg_replace('/^rocket-/', '', $client->getClientId()),
-                'name' => $client->getName(),
-                'url' => $client->getHomeUrl(),
-                'icon' => $client->getIcon(),
-                'description' => $client->getDescription(),
-            ];
+        } catch (OAuthException $e) {
+            return $this->json($e->toArray(), $e->status, $headers);
         }
+        $id = $request->query->getString('user');
 
-        $response = $this->json(['apps' => $apps, 'account' => rtrim($frontendUrl, '/')]);
-        $response->setPublic()->setMaxAge(60);
-
-        return $response;
+        return $this->json($this->apps->for(Uuid::isValid($id) ? $users->find($id) : null), headers: $headers);
     }
 }

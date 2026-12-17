@@ -7,6 +7,9 @@ Toutes les évolutions notables de Rocket Auth. Le format suit [Keep a Changelog
 ### Ajouté
 
 - **Groupes autorisés** par client OAuth (`allowedGroups`) : seuls leurs utilisateurs peuvent se connecter à l'application, administrateurs compris. Vide, la valeur par défaut : tout le monde. Perdre l'accès ferme les connexions en cours.
+- **Accès gérés depuis Rocket Console** (`/oauth/suite/access`) : groupes des applications et des utilisateurs, pour un administrateur de Rocket Auth et par le seul client qui a l'option « Peut gérer les accès ».
+- **Invitations** : un lien à usage unique, valable 7 jours, avec lequel la personne choisit son mot de passe.
+- `GET /oauth/suite/apps?user=` : les applications qu'une personne peut ouvrir.
 - **Déconnexion back-channel** (OpenID Connect Back-Channel Logout 1.0) : les clients ont une **URL de déconnexion back-channel** (fiche du client, `backchannelLogoutUri`, 8ᵉ champ de `DEMO_OAUTH_CLIENTS`) où Rocket Auth envoie, en arrière-plan et avec nouvelles tentatives, un jeton de déconnexion signé (`iss`, `aud`, `sub`, `sid`, `events`, `iat`, `exp`, `jti`) quand l'utilisateur se déconnecte, ou qu'un administrateur désactive ou supprime son compte. Annoncée dans la découverte (`backchannel_logout_supported`, `backchannel_logout_session_supported`).
 - **Sessions Rocket Auth** (`sid`) : se déconnecter révoque les jetons de rafraîchissement obtenus dans cette session et déconnecte les applications où l'utilisateur s'y est connecté ; désactiver ou supprimer un compte révoque tous ses jetons. Le jeton d'identité porte `sid`.
 - `POST /oauth/suite/register` : une brique de la suite déclare elle-même son URL de déconnexion back-channel, authentifiée comme son client.

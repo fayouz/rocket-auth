@@ -238,7 +238,7 @@ class AuthorizationServer
     }
 
     /** @param array<string, mixed> $body */
-    private function authenticateClient(array $body, ?string $basicUser, ?string $basicPassword): OAuthClient
+    public function authenticateClient(array $body, ?string $basicUser, #[\SensitiveParameter] ?string $basicPassword): OAuthClient
     {
         $clientId = null !== $basicUser && '' !== $basicUser ? urldecode($basicUser) : (\is_string($body['client_id'] ?? null) ? $body['client_id'] : '');
         $secret = null !== $basicUser && '' !== $basicUser ? urldecode((string) $basicPassword) : (\is_string($body['client_secret'] ?? null) ? $body['client_secret'] : '');

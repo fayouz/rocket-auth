@@ -113,6 +113,11 @@ class OAuthClient
     #[Groups(['oauth_client:read', 'oauth_client:write'])]
     private array $allowedGroups = [];
 
+    /** May manage the access of the users for an administrator (Rocket Console, see App\Access\AccessManager). */
+    #[ORM\Column(options: ['default' => false])]
+    #[Groups(['oauth_client:read', 'oauth_client:write'])]
+    private bool $accessManager = false;
+
     /** Address of the application: shown in the application switcher of the suite (GET /api/suite/apps) when set. */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
@@ -169,6 +174,9 @@ class OAuthClient
         if (\in_array('authorization_code', $this->grantTypes, true) && [] === $this->redirectUris) {
             $context->buildViolation('The authorization code flow needs at least one redirect URI.')->atPath('redirectUris')->addViolation();
         }
+        if (!$this->confidential && $this->accessManager) {
+            $context->buildViolation('A public client cannot manage the access.')->atPath('accessManager')->addViolation();
+        }
         if (!$this->confidential && \in_array('client_credentials', $this->grantTypes, true)) {
             $context->buildViolation('A public client cannot use client_credentials.')->atPath('grantTypes')->addViolation();
         }
@@ -213,6 +221,18 @@ class OAuthClient
     public function allowsRedirectUri(string $uri): bool
     {
         return \in_array($uri, $this->redirectUris, true);
+    }
+
+    public function isAccessManager(): bool
+    {
+        return $this->accessManager;
+    }
+
+    public function setAccessManager(bool $accessManager): static
+    {
+        $this->accessManager = $accessManager;
+
+        return $this;
     }
 
     /** Administrators are not exempt: they can change the groups in Rocket Auth, which is never restricted. */
