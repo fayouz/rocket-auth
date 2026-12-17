@@ -23,6 +23,7 @@ const config = useRuntimeConfig()
 const params = computed(() => Object.fromEntries(Object.entries(route.query).filter(([, v]) => typeof v === 'string')) as Record<string, string>)
 const check = ref<AuthorizationCheck | null>(null)
 const error = ref<string | null>(null)
+const denied = ref<{ client: { name: string }, returnUrl: string } | null>(null)
 const leaving = ref(false)
 
 function leave(url: string) {
@@ -73,9 +74,13 @@ onMounted(async () => {
     return
   }
   try {
-    const response = await api<AuthorizationCheck & { redirectUrl?: string }>('/api/oauth/authorize', { query: params.value })
+    const response = await api<AuthorizationCheck & { redirectUrl?: string, accessDenied?: true, returnUrl?: string }>('/api/oauth/authorize', { query: params.value })
     if (response.redirectUrl) {
       leave(response.redirectUrl)
+      return
+    }
+    if (response.accessDenied && response.returnUrl) {
+      denied.value = { client: response.client, returnUrl: response.returnUrl }
       return
     }
     check.value = response
@@ -101,6 +106,18 @@ onMounted(async () => {
       <div v-if="error" class="flex flex-col gap-4">
         <UAlert color="error" variant="subtle" icon="i-lucide-circle-alert" title="Connexion impossible" :description="error" />
         <UButton to="/" label="Aller à mon compte" color="neutral" variant="outline" block />
+      </div>
+
+      <div v-else-if="denied" class="flex flex-col gap-4" data-testid="access-denied">
+        <UAlert
+          color="warning"
+          variant="subtle"
+          icon="i-lucide-lock"
+          :title="`Vous n’avez pas accès à ${denied.client.name}`"
+          :description="`Demandez l’accès à un administrateur. Compte utilisé : ${auth.me.value?.user?.email ?? ''}`"
+        />
+        <UButton label="Changer de compte" block @click="switchAccount" />
+        <UButton :label="`Retour à ${denied.client.name}`" color="neutral" variant="outline" block @click="leave(denied.returnUrl)" />
       </div>
 
       <div v-else-if="check?.consentRequired && !leaving" class="flex flex-col gap-5">

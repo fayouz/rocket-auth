@@ -38,8 +38,19 @@ final class AuthorizeController extends AbstractController
             return $this->failure($e);
         }
         $user = $actor->requireUser();
+        $silent = null !== $authorization->prompt && str_contains($authorization->prompt, 'none');
+        if (!$authorization->client->allowsUser($user)) {
+            $redirectUrl = $this->server->denyAccess($authorization, $user);
+
+            // The interface explains the refusal, then offers to go back to the application.
+            return $this->json($silent ? ['redirectUrl' => $redirectUrl] : [
+                'accessDenied' => true,
+                'client' => ['name' => $authorization->client->getName()],
+                'returnUrl' => $redirectUrl,
+            ]);
+        }
         $consentRequired = $this->server->needsConsent($authorization, $user);
-        if ($consentRequired && null !== $authorization->prompt && str_contains($authorization->prompt, 'none')) {
+        if ($consentRequired && $silent) {
             return $this->json(['redirectUrl' => $this->server->deny($authorization, $user, 'consent_required', 'The user must consent.')]);
         }
 
