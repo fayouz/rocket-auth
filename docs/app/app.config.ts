@@ -7,6 +7,6 @@ export default defineAppConfig({
   },
   site: {
     title: 'Rocket Auth',
-    repository: 'https://github.com/fayouz/rocket-auth',
+    repository: 'https://github.com/loussatech/rocket-auth',
   },
 })

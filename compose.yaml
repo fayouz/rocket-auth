@@ -31,7 +31,7 @@ x-api-env: &api-env
   LDAP_ATTRIBUTE_LAST_NAME: ${LDAP_ATTRIBUTE_LAST_NAME:-sn}
   LDAP_ATTRIBUTE_GROUPS: ${LDAP_ATTRIBUTE_GROUPS:-memberOf}
   # Updates: releases checked on GitHub, and one-click update through the "updater" service (profile "updater").
-  UPDATE_REPOSITORY: ${UPDATE_REPOSITORY:-fayouz/rocket-auth}
+  UPDATE_REPOSITORY: ${UPDATE_REPOSITORY:-loussatech/rocket-auth}
   UPDATER_URL: ${UPDATER_URL:-http://updater:8080}
   UPDATER_TOKEN: ${UPDATER_TOKEN:-}
 
@@ -92,15 +92,15 @@ services:
     environment:
       NUXT_PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8100}
       NUXT_API_INTERNAL_BASE: http://api:80
-      NUXT_PUBLIC_DOCS_URL: ${PUBLIC_DOCS_URL:-https://github.com/fayouz/rocket-auth/tree/develop/docs/content}
-      NUXT_PUBLIC_CHANGELOG_URL: ${PUBLIC_CHANGELOG_URL:-https://github.com/fayouz/rocket-auth/blob/develop/CHANGELOG.md}
+      NUXT_PUBLIC_DOCS_URL: ${PUBLIC_DOCS_URL:-https://github.com/loussatech/rocket-auth/tree/develop/docs/content}
+      NUXT_PUBLIC_CHANGELOG_URL: ${PUBLIC_CHANGELOG_URL:-https://github.com/loussatech/rocket-auth/blob/develop/CHANGELOG.md}
     ports:
       - "3100:3000"
     depends_on:
       - api
 
   # One-click update (Administration → Mises à jour): pulls the new images of the labelled containers and restarts them.
-  # Needs published images (API_IMAGE=ghcr.io/fayouz/rocket-auth-api:latest, FRONT_IMAGE=ghcr.io/fayouz/rocket-auth-front:latest)
+  # Needs published images (API_IMAGE=ghcr.io/loussatech/rocket-auth-api:latest, FRONT_IMAGE=ghcr.io/loussatech/rocket-auth-front:latest)
   # and a secret shared with the api: UPDATER_TOKEN. Start with `docker compose --profile updater up -d`.
   updater:
     profiles: ["updater"]

@@ -1,6 +1,6 @@
 # Rocket Auth
 
-Fournisseur d'identité (SSO) du Middleware Rocket : un serveur **OpenID Connect** qui connecte les utilisateurs à [Rocket Mailer](https://github.com/fayouz/rocket-mailer), [Rocket Cloud](https://github.com/fayouz/rocket-cloud), [Rocket Print](https://github.com/fayouz/rocket-print), Rocket Doc Fusion et à toute application compatible. Comptes locaux, annuaire LDAP, groupes, clients OAuth, écran d'autorisation, et liste des applications de la suite pour leur sélecteur.
+Fournisseur d'identité (SSO) du Middleware Rocket : un serveur **OpenID Connect** qui connecte les utilisateurs à [Rocket Mailer](https://github.com/loussatech/rocket-mailer), [Rocket Cloud](https://github.com/loussatech/rocket-cloud), [Rocket Print](https://github.com/loussatech/rocket-print), Rocket Doc Fusion et à toute application compatible. Comptes locaux, annuaire LDAP, groupes, clients OAuth, écran d'autorisation, et liste des applications de la suite pour leur sélecteur.
 
 | Dossier | Stack |
 |---|---|
@@ -8,7 +8,7 @@ Fournisseur d'identité (SSO) du Middleware Rocket : un serveur **OpenID Connect
 | `frontend/` | Nuxt 4, Nuxt UI 4 : connexion, page d'autorisation, déconnexion, applications autorisées, administration |
 | `docs/` | Site de documentation (Nuxt UI + Nuxt Content), avec le changelog sur `/changelog` : `cd docs && npm install && npm run dev`, puis http://localhost:3101 |
 
-Le socle commun (comptes, LDAP, SSO, applications, tableau de bord, mises à jour, modes autonome et suite) vient de **[rocket-core](https://github.com/fayouz/rocket-core)** : le bundle Symfony `rocket/core-bundle` (Composer) et le layer Nuxt `@rocket/core` (npm). Pour travailler sur les deux à la fois : `ROCKET_CORE_LAYER=../../rocket-core/nuxt npm run dev` côté front, et un dépôt `path` Composer côté backend.
+Le socle commun (comptes, LDAP, SSO, applications, tableau de bord, mises à jour, modes autonome et suite) vient de **[rocket-core](https://github.com/loussatech/rocket-core)** : le bundle Symfony `rocket/core-bundle` (Composer) et le layer Nuxt `@rocket/core` (npm). Pour travailler sur les deux à la fois : `ROCKET_CORE_LAYER=../../rocket-core/nuxt npm run dev` côté front, et un dépôt `path` Composer côté backend.
 
 ## Démarrage rapide
 
@@ -81,7 +81,7 @@ Une brique Rocket passe en mode suite avec `ROCKET_AUTH_URL` (l'émetteur), `ROC
 
 `.github/workflows/ci.yml` :
 - à chaque push et pull request : lint du container, validation du schéma Doctrine, PHPUnit, puis ESLint, typecheck et build du front et de la documentation ; la démo complète est lancée et vérifiée ;
-- sur `main`, `develop` et les tags `v*` : images `ghcr.io/fayouz/rocket-auth-api` et `ghcr.io/fayouz/rocket-auth-front`.
+- sur `main`, `develop` et les tags `v*` : images `ghcr.io/loussatech/rocket-auth-api` et `ghcr.io/loussatech/rocket-auth-front`.
 
 Le worker utilise l'image API avec `php bin/console messenger:consume async scheduler_default`.
 

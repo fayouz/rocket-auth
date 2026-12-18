@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables de Rocket Auth. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.3.1] - 2026-12-18
+
+### Modifié
+- Dépôts et images sous l'organisation loussatech.
+
 ## [0.3.0] - 2026-12-17
 
 ### Modifié
