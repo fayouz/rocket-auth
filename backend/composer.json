@@ -104,7 +104,7 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/fayouz/rocket-core"
+            "url": "https://github.com/loussatech/rocket-core"
         }
     ]
 }

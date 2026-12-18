@@ -15,7 +15,7 @@
         "*",
         "!rocket/core-bundle",
         "!@rocket/core",
-        "!fayouz/rocket-core"
+        "!loussatech/rocket-core"
       ],
       "enabled": false
     },
@@ -23,7 +23,7 @@
       "matchPackageNames": [
         "rocket/core-bundle",
         "@rocket/core",
-        "fayouz/rocket-core"
+        "loussatech/rocket-core"
       ],
       "groupName": "rocket-core",
       "rangeStrategy": "bump"
@@ -32,7 +32,7 @@
       "matchPackageNames": [
         "rocket/core-bundle",
         "@rocket/core",
-        "fayouz/rocket-core"
+        "loussatech/rocket-core"
       ],
       "matchUpdateTypes": [
         "patch"
